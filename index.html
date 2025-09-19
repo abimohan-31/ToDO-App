@@ -15,9 +15,42 @@
   <body>
     <div class="todo-app">
       <header>
-        <h1>My Task</h1>
+        <h1>
+          <i class="fas fa-check-circle"></i>
+          My Task
+        </h1>
+        <p id="date"></p>
       </header>
-      div.
+
+      <div class="todo-input">
+        <input
+          type="text"
+          id="task-input"
+          placeholder="What do you need to do?"
+        />
+        <button id="add-task">
+          <i class="fas fa-plus"></i>
+        </button>
+      </div>
+
+      <div class="filters">
+        <span class="filter-active" data-filters="all"> All </span>
+        <span class="filter-active" data-filters="active"> Active </span>
+        <span class="filter-active" data-filters="completed"> Completed </span>
+      </div>
+
+      <div class="todos-container">
+        <ul id="todos-list"></ul>
+        <div class="empty-state hidden">
+          <i class="fas fa-clipboard-list"></i>
+          <p>No tasks here yet.</p>
+        </div>
+      </div>
+
+      <footer>
+        <p id="items-left">0 items left</p>
+        <button id="clear-completed">Clear Completed</button>
+      </footer>
     </div>
   </body>
 </html>
