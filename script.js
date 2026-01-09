@@ -1,173 +1,171 @@
-// alert("test");
 
-const taskInput = document.getElementById("task-input");
-const addTaskBtn = document.getElementById("add-task");
-const todosList = document.getElementById("todos-list");
-const itemsLeft = document.getElementById("items-left");
-const clearCompletedBtn = document.getElementById("clear-completed");
-const emptyState = document.querySelector(".empty-state");
-const dateElement = document.getElementById("date");
-const filters = document.querySelectorAll(".filter");
-
+// State
 let todos = [];
-let currentFilter = "all";
+let currentFilter = 'all';
 
-addTaskBtn.addEventListener("click", () => {
-  addTodo(taskInput.value);
+// DOM Elements
+const taskInput = document.getElementById('taskInput');
+const addTaskBtn = document.getElementById('addTaskBtn');
+const taskList = document.getElementById('taskList');
+const itemsLeft = document.getElementById('itemsLeft');
+const clearCompletedBtn = document.getElementById('clearCompletedBtn');
+const filterBtns = document.querySelectorAll('.filter-btn');
+const emptyState = document.getElementById('emptyState');
+const dateDisplay = document.getElementById('dateDisplay');
+
+// Initialization
+document.addEventListener('DOMContentLoaded', () => {
+  loadTodos();
+  render();
+  renderDate();
 });
 
-taskInput.addEventListener("keydown", (e) => {
-  if (e.key === "Enter") addTodo(taskInput.value);
+function renderDate() {
+  const options = { weekday: 'long', month: 'long', day: 'numeric' };
+  const today = new Date();
+  dateDisplay.textContent = today.toLocaleDateString('en-US', options);
+}
+
+// Event Listeners
+addTaskBtn.addEventListener('click', handleAddTask);
+taskInput.addEventListener('keypress', (e) => {
+  if (e.key === 'Enter') handleAddTask();
+});
+clearCompletedBtn.addEventListener('click', clearCompleted);
+filterBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    setFilter(btn.dataset.filter);
+  });
 });
 
-clearCompletedBtn.addEventListener("click", clearCompleted);
+// Core Functions
+function handleAddTask() {
+  const text = taskInput.value.trim();
+  if (!text) return;
 
-function addTodo(text) {
-  if (text.trim() === "") return;
-
-  const todo = {
+  const newTodo = {
     id: Date.now(),
-    text,
-    completed: false,
+    text: text,
+    completed: false
   };
 
-  todos.push(todo);
-
+  todos.unshift(newTodo); // Add to top
+  taskInput.value = '';
   saveTodos();
-  renderTodos();
-  taskInput.value = "";
-}
-
-function saveTodos() {
-  localStorage.setItem("todos", JSON.stringify(todos));
-  updateItemsCount();
-  checkEmptyState();
-}
-
-function updateItemsCount() {
-  const uncompletedTodos = todos.filter((todo) => !todo.completed);
-  itemsLeft.textContent = `${uncompletedTodos?.length} item${
-    uncompletedTodos?.length !== 1 ? "s" : ""
-  } left`;
-}
-
-function checkEmptyState() {
-  const filteredTodos = filterTodos(currentFilter);
-  if (filteredTodos?.length === 0) emptyState.classList.remove("hidden");
-  else emptyState.classList.add("hidden");
-}
-
-function filterTodos(filter) {
-  switch (filter) {
-    case "active":
-      return todos.filter((todo) => !todo.completed);
-    case "completed":
-      return todos.filter((todo) => todo.completed);
-    default:
-      return todos;
-  }
-}
-
-function renderTodos() {
-  todosList.innerHTML = "";
-
-  const filteredTodos = filterTodos(currentFilter);
-
-  filteredTodos.forEach((todo) => {
-    const todoItem = document.createElement("li");
-    todoItem.classList.add("todo-item");
-    if (todo.completed) todoItem.classList.add("completed");
-
-    const checkboxContainer = document.createElement("label");
-    checkboxContainer.classList.add("checkbox-container");
-
-    const checkbox = document.createElement("input");
-    checkbox.type = "checkbox";
-    checkbox.classList.add("todo-checkbox");
-    checkbox.checked = todo.completed;
-    checkbox.addEventListener("change", () => toggleTodo(todo.id));
-
-    const checkmark = document.createElement("span");
-    checkmark.classList.add("checkmark");
-
-    checkboxContainer.appendChild(checkbox);
-    checkboxContainer.appendChild(checkmark);
-
-    const todoText = document.createElement("span");
-    todoText.classList.add("todo-item-text");
-    todoText.textContent = todo.text;
-
-    const deleteBtn = document.createElement("button");
-    deleteBtn.classList.add("delete-btn");
-    deleteBtn.innerHTML = '<i class="fas fa-times"></i>';
-    deleteBtn.addEventListener("click", () => deleteTodo(todo.id));
-
-    todoItem.appendChild(checkboxContainer);
-    todoItem.appendChild(todoText);
-    todoItem.appendChild(deleteBtn);
-
-    todosList.appendChild(todoItem);
-  });
-}
-
-function clearCompleted() {
-  todos = todos.filter((todo) => !todo.completed);
-  saveTodos();
-  renderTodos();
+  render();
 }
 
 function toggleTodo(id) {
-  todos = todos.map((todo) => {
-    if (todo.id === id) {
-      return { ...todo, completed: !todo.completed };
-    }
-
-    return todo;
-  });
+  todos = todos.map(todo =>
+    todo.id === id ? { ...todo, completed: !todo.completed } : todo
+  );
   saveTodos();
-  renderTodos();
+  render();
 }
 
 function deleteTodo(id) {
-  todos = todos.filter((todo) => todo.id !== id);
+  todos = todos.filter(todo => todo.id !== id);
   saveTodos();
-  renderTodos();
+  render();
 }
 
-function loadTodos() {
-  const storedTodos = localStorage.getItem("todos");
-  if (storedTodos) todos = JSON.parse(storedTodos);
-  renderTodos();
+function clearCompleted() {
+  todos = todos.filter(todo => !todo.completed);
+  saveTodos();
+  render();
 }
 
-filters.forEach((filter) => {
-  filter.addEventListener("click", () => {
-    setActiveFilter(filter.getAttribute("data-filter"));
-  });
-});
-
-function setActiveFilter(filter) {
+function setFilter(filter) {
   currentFilter = filter;
 
-  filters.forEach((item) => {
-    if (item.getAttribute("data-filter") === filter) {
-      item.classList.add("active");
+  // Update active button state
+  filterBtns.forEach(btn => {
+    if (btn.dataset.filter === filter) {
+      btn.classList.add('active');
     } else {
-      item.classList.remove("active");
+      btn.classList.remove('active');
     }
   });
 
-  renderTodos();
+  render();
 }
 
-function setDate() {
-  const options = { weekday: "long", month: "short", day: "numeric" };
-  const today = new Date();
-  dateElement.textContent = today.toLocaleDateString("en-US", options);
+function loadTodos() {
+  const stored = localStorage.getItem('todos');
+  if (stored) {
+    try {
+      todos = JSON.parse(stored);
+    } catch (e) {
+      console.error('Failed to parse todos', e);
+      todos = [];
+    }
+  }
 }
 
-window.addEventListener("DOMContentLoaded", () => {
-  loadTodos();
-  updateItemsCount();
-  setDate();
-});
+function saveTodos() {
+  localStorage.setItem('todos', JSON.stringify(todos));
+}
+
+// Rendering
+function render() {
+  // Filter todos
+  let filteredTodos = todos;
+  if (currentFilter === 'active') {
+    filteredTodos = todos.filter(t => !t.completed);
+  } else if (currentFilter === 'completed') {
+    filteredTodos = todos.filter(t => t.completed);
+  }
+
+  // Toggle empty state
+  if (filteredTodos.length === 0) {
+    taskList.innerHTML = '';
+    emptyState.classList.remove('hidden');
+  } else {
+    emptyState.classList.add('hidden');
+    taskList.innerHTML = '';
+
+    filteredTodos.forEach(todo => {
+      const li = document.createElement('li');
+      li.className = `task-item ${todo.completed ? 'completed' : ''}`;
+
+      // Checkbox Structure
+      const label = document.createElement('label');
+      label.className = 'task-checkbox-label';
+
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.className = 'task-checkbox';
+      checkbox.checked = todo.completed;
+      checkbox.addEventListener('change', () => toggleTodo(todo.id));
+
+      const checkmark = document.createElement('span');
+      checkmark.className = 'custom-checkmark';
+
+      label.appendChild(checkbox);
+      label.appendChild(checkmark);
+
+      // Text
+      const span = document.createElement('span');
+      span.className = 'task-text';
+      span.textContent = todo.text;
+
+      // Delete Button
+      const delBtn = document.createElement('button');
+      delBtn.className = 'delete-btn';
+      delBtn.textContent = '🗑'; // Trash icon (U+1F5D1)
+      delBtn.title = 'Delete task';
+      delBtn.ariaLabel = 'Delete task';
+      delBtn.addEventListener('click', () => deleteTodo(todo.id));
+
+      li.appendChild(label);
+      li.appendChild(span);
+      li.appendChild(delBtn);
+
+      taskList.appendChild(li);
+    });
+  }
+
+  // Update counts
+  const activeCount = todos.filter(t => !t.completed).length;
+  itemsLeft.textContent = `${activeCount} item${activeCount !== 1 ? 's' : ''} left`;
+}
