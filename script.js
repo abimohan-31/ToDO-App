@@ -41,11 +41,17 @@ filterBtns.forEach(btn => {
 // Core Functions
 function handleAddTask() {
   const text = taskInput.value.trim();
+  const now = new Date();
+  const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
   if (!text) return;
 
   const newTodo = {
     id: Date.now(),
     text: text,
+    id: Date.now(),
+    text: text,
+    time: time,
     completed: false
   };
 
@@ -144,10 +150,22 @@ function render() {
       label.appendChild(checkbox);
       label.appendChild(checkmark);
 
-      // Text
+      // Text Container
+      const textContainer = document.createElement('div');
+      textContainer.className = 'text-container';
+
       const span = document.createElement('span');
       span.className = 'task-text';
       span.textContent = todo.text;
+
+      textContainer.appendChild(span);
+
+      if (todo.time) {
+        const timeSpan = document.createElement('span');
+        timeSpan.className = 'task-time';
+        timeSpan.textContent = todo.time;
+        textContainer.appendChild(timeSpan);
+      }
 
       // Delete Button
       const delBtn = document.createElement('button');
@@ -155,10 +173,13 @@ function render() {
       delBtn.textContent = '🗑'; // Trash icon (U+1F5D1)
       delBtn.title = 'Delete task';
       delBtn.ariaLabel = 'Delete task';
-      delBtn.addEventListener('click', () => deleteTodo(todo.id));
+      delBtn.addEventListener('click', (e) => {
+        e.stopPropagation(); // Prevent toggling
+        deleteTodo(todo.id);
+      });
 
       li.appendChild(label);
-      li.appendChild(span);
+      li.appendChild(textContainer);
       li.appendChild(delBtn);
 
       taskList.appendChild(li);
